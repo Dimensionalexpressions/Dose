@@ -1,0 +1,197 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!--
+      NO android.permission.INTERNET, by design. The APK cannot send data anywhere.
+      Check that on a built APK, where the command means what it says:
+        aapt2 dump badging app-release.apk | grep -c INTERNET     # prints 0; measured 2026-11-30
+      Do not check it by grepping this file. The word appears in the sentence above, so a grep here
+      counts this comment, not the permissions; it answers 2. Until 2026-11-30 this header
+      recommended exactly that command and reported the number it cannot mean.
+
+      Surface kept deliberately minimal, and counted rather than asserted: eleven uses-permission
+      lines appear in this file. Ten of them request something and are listed below, each with its
+      reason beside it where it needed one. The eleventh, near the bottom, carries tools:node="remove"
+      and cancels a line androidx would otherwise add, so it asks for nothing. A build then contributes
+      one line that is not in this file at all, which is why the badging command above prints eleven
+      against a built APK: the ten requested here, plus
+      com.local.dose.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION from androidx, with USE_FINGERPRINT
+      absent as asked. The ten, checked against a build of this tree on 2026-11-30:
+        VIBRATE                            the 5s chime
+        POST_NOTIFICATIONS                 Android 13+ runtime prompt
+        RECEIVE_BOOT_COMPLETED             re-arm alarms after a reboot
+        REQUEST_IGNORE_BATTERY_OPTIMIZATIONS  Doze exemption (Settings button, opt-in)
+        USE_BIOMETRIC                      unlock gate
+        USE_FULL_SCREEN_INTENT             last-resort nag when the screen is off (best effort)
+        USE_EXACT_ALARM                    holds the setAlarmClock path (paragraph below)
+        SCHEDULE_EXACT_ALARM               older path, same purpose, for where the above is absent
+        MODIFY_AUDIO_SETTINGS              alarm volume up during an ask, and back afterwards
+        ACCESS_NOTIFICATION_POLICY         Do Not Disturb access, so an ask is heard through it
+      Alarms are set with AlarmManager.setAlarmClock, the one path Doze never defers; the two
+      EXACT_ALARM permissions beneath are needed to hold that path on recent Android, and the
+      paragraph beside them records the failure that proved it.
+
+      Photographs of pills add nothing at all to this list. The camera is asked with an intent, not
+      with a permission, and what comes back arrives through the FileProvider at the bottom of this
+      file - so there is no CAMERA entry, no media permission and no storage permission anywhere.
+    -->
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
+    <!-- Exact alarms are the whole product: a reminder that Android is free to delay by twenty
+         minutes is not a reminder. Proven necessary on this device (Android 17) rather than
+         assumed - without these, setAlarmClock() threw
+         "Caller com.local.dose.debug needs to hold android.permission.SCHEDULE_EXACT_ALARM".
+         USE_EXACT_ALARM is the right one semantically (an app whose purpose IS alarms) and the
+         system grants it at install with no user dialog; SCHEDULE_EXACT_ALARM is kept as the
+         older/broader path so the app still works where USE_EXACT_ALARM does not exist. -->
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS"
+        tools:ignore="BatteryLife" />
+    <uses-permission android:name="android.permission.USE_BIOMETRIC" />
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT"
+        tools:ignore="NotificationSchedulerApproval" />
+
+    <!-- Asks the phone to let this app move the alarm volume, which it needs to do one thing only: turn
+         that volume up to its maximum while one of its own asks is making a noise, and put it back where
+         it was when the noise ends. Measured on the owner's handset on 2026-11-28: the alarm volume sat
+         at 4 of 7, the ask was one knock of 0.9 seconds at that level, and his words for the result were
+         "the phone audio was set to ring but it was set low ... the app must ensure it ignores that
+         setting or raises it temporarily to be heard for its alarms".
+         MODIFY_AUDIO_SETTINGS is a normal permission - granted at install, no dialog, nothing for him to
+         tap - and it is not the one the paragraph in Setup used to say this app would never hold.
+         It cannot touch Do Not Disturb - that has its own grant, its own Setup switch, and its own
+         comment below - and it cannot mute anything else on the phone; it moves one slider, for seconds,
+         and puts it back. -->
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+
+    <!-- The Do Not Disturb access, asked for in exactly one direction: so a dose ask can be HEARD
+         through the phone's silence, for the seconds of its own sound, when the owner has switched on
+         "Ring through Do Not Disturb" in Setup. Off by default, and with the switch off this grant is
+         never used at all - the code reads one stored number and stops there. It is not how the app
+         works today, it mutes nothing, it edits nobody's schedules, and nothing borrowed is kept past
+         the noise (Notifier.liftDndForAsk and restoreDnd, same borrow-and-return shape as the volume
+         above). Declared because Android only lists an app on the phone's "Do Not Disturb access" page
+         if it declares this, and the app cannot grant itself anything: the owner turns it on there, or
+         never does, and turning the feature off needs no change to a shipped build. -->
+    <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
+
+    <!-- androidx.biometric still contributes the pre-Android-11 spelling of the permission above.
+         Nothing here supports API < 30, so the legacy line is removed rather than shipped: an app
+         holding someone's medication history should not ask for more than it uses. -->
+    <uses-permission android:name="android.permission.USE_FINGERPRINT" tools:node="remove" />
+
+    <!-- Nothing goes to Google's servers or to a new handset by itself; see res/xml/
+         data_extraction_rules.xml for the Android 12+ transfer rules. Lint also asks for
+         fullBackupContent, which would be describing the contents of a backup that allowBackup="false"
+         already forbids on every Android version below 12 - so that one is declined knowingly. -->
+
+    <!--
+      Asked, once, by name: may this app ask the phone's camera to take a picture of a pill?
+      From Android 11 an app sees only a handful of other apps unless it declares what it is looking
+      for, and without this the camera would simply appear to be missing (ActivityNotFoundException),
+      including to the code that has to explain what went wrong.
+
+      This is the whole of the camera's reach into Dose: one picture, into one folder, for one
+      transaction. There is no CAMERA permission (the app never takes over the camera itself), no
+      READ_MEDIA_IMAGES and no storage permission of any kind - so the app can never look through
+      someone's photo gallery, and the graph of what it can read does not grow a single edge.
+      Verified on the device: on GrapheneOS this action resolves to the TrustedCamera app, while
+      PICK_IMAGES / GET_CONTENT / OPEN_DOCUMENT resolve to nothing at all, so "camera only" is not a
+      design compromise here - it is the only thing the phone offers anybody.
+    -->
+    <queries>
+        <intent>
+            <action android:name="android.media.action.IMAGE_CAPTURE" />
+        </intent>
+    </queries>
+
+    <application
+        android:name=".DoseApp"
+        android:allowBackup="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        tools:ignore="DataExtractionRules"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.Dose">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTask">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- Fires the wake-prompt, retries, nags, the 13:00 cutoff and per-med timed doses. -->
+        <receiver
+            android:name=".AlarmReceiver"
+            android:exported="false" />
+
+        <!-- Alarms are wiped by a reboot; re-arm today's schedule from the active DB. -->
+        <receiver
+            android:name=".BootReceiver"
+            android:exported="true"
+            android:directBootAware="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <!-- LOCKED_BOOT_COMPLETED is deliberately absent: both databases sit in credential
+                     encrypted storage, which does not exist until the person has unlocked the phone,
+                     so a locked-boot arm would fail on the very first statement anyway. -->
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+        </receiver>
+
+        <!--
+          SCREEN_ON / SCREEN_OFF / USER_PRESENT are on the implicit-broadcast exemption list,
+          so a manifest receiver still gets them with the app dead. This is how "7 hours of no
+          interaction, then the first unlock starts the hour timer" works without a service.
+        -->
+        <receiver
+            android:name=".ScreenReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.USER_PRESENT" />
+                <action android:name="android.intent.action.SCREEN_ON" />
+                <action android:name="android.intent.action.SCREEN_OFF" />
+            </intent-filter>
+        </receiver>
+
+        <!-- Notification buttons: Taken all / per-med Taken / Skip / add a reason. -->
+        <receiver
+            android:name=".ActionReceiver"
+            android:exported="false" />
+
+        <!--
+          The one doorway through which another app may touch this app's files, and it has two slots,
+          one in each direction: a photograph of a pill coming in from the camera, and a CSV of the log
+          going out to an app the person picked in the system chooser.
+          Not exported: nothing can reach it except by a URI this app hands over deliberately.
+          grantUriPermissions is what keeps each of those transactions one-off - the camera writes the
+          one file it was given an address for, and a receiving app reads the one file offered to it;
+          neither can come back later, and neither sees the folder.
+          res/xml/file_paths.xml is the whole of what it can address: two folders of the private cache
+          and nothing else. The databases, the wrapped keys and the shared preferences have no path
+          element covering them, so an address reaching for them cannot be built in the first place.
+        -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true"
+            android:visibleToInstantApps="false">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
+    </application>
+</manifest>

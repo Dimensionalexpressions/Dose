@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Themed-icon layer. A launcher tints this whole layer one colour, so the two halves of the capsule
+  have to be told apart by ink density instead of by hue: the outline and the hands are solid, the
+  lower half is a flat third-strength fill, the upper half - the clock face - is left clear. Same
+  geometry as the colour layer, so the mark lines up whichever way the launcher is showing it.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:name="tilt"
+        android:pivotX="54"
+        android:pivotY="54"
+        android:rotation="-18">
+        <path
+            android:fillColor="#00000000"
+            android:strokeColor="#FF000000"
+            android:strokeWidth="3.2"
+            android:pathData="M30.96,48.24 A23.04,23.04 0 0 1 77.04,48.24 L77.04,59.76 A23.04,23.04 0 0 1 30.96,59.76 Z" />
+        <group>
+            <clip-path android:pathData="M0,54.0 L108,54.0 L108,108 L0,108 Z" />
+            <path
+                android:fillColor="#4D000000"
+                android:pathData="M30.96,48.24 A23.04,23.04 0 0 1 77.04,48.24 L77.04,59.76 A23.04,23.04 0 0 1 30.96,59.76 Z" />
+        </group>
+        <path
+            android:pathData="M54,48.24 L54,33.84"
+            android:strokeColor="#FF000000"
+            android:strokeWidth="4"
+            android:strokeLineCap="round" />
+        <path
+            android:pathData="M54,48.24 L59.04,39.96"
+            android:strokeColor="#FF000000"
+            android:strokeWidth="4.7"
+            android:strokeLineCap="round" />
+        <path
+            android:fillColor="#FF000000"
+            android:pathData="M54,46.08 a2.16,2.16 0 1 0 0,4.32 a2.16,2.16 0 1 0 0,-4.32 Z" />
+    </group>
+</vector>

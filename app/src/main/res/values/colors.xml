@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The icon's background, and the darkest green in the app's palette. -->
+    <color name="dose_launcher_bg">#FF12352F</color>
+</resources>

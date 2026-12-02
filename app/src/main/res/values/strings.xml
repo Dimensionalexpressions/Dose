@@ -1,0 +1,33 @@
+<resources>
+    <string name="app_name">Dose</string>
+
+    <!--
+      What a LOCKED phone shows while a prompt is unanswered. The private version names the
+      medications; this one never does - but it has to say enough that someone standing there with
+      the phone ringing can tell what is ringing. "Reminder" did not pass that test: it looked like
+      anything else. The app name appears on the lock-screen row anyway, so leading with it is free.
+    -->
+    <plurals name="locked_waiting">
+        <item quantity="one">Dose: %d med waiting</item>
+        <item quantity="other">Dose: %d meds waiting</item>
+    </plurals>
+    <!--
+      Where the answers actually are, measured on a real phone rather than inferred: the card is posted
+      collapsed with an arrow at its right edge, and the buttons only appear once that arrow is pressed.
+      Tapping the card itself opens the app. So "unlock and open Dose to mark taken or skipped" was a
+      promise the buttons do not keep - they are pressable while the phone is still locked, and an
+      answer needs no fingerprint, because it lands in the working database and is carried into the
+      encrypted log at the next unlock.
+    -->
+    <string name="locked_hint">Press the arrow for Not now, Taken all, Skip them - or open Dose</string>
+
+    <!--
+      The same sentence on the unlocked card. It is true in both shapes the shade can show a card in:
+      with room the answers sit under the words, and when the shade is crowded the card folds and the
+      answers fold with it - so the line names the buttons and says where to find them either way.
+    -->
+    <string name="ask_buttons_hint">Not now · Taken all · Skip them - expand this card if you cannot see them</string>
+
+    <!-- Fallback where no count is known: end-of-day notes, and any prompt without a roster. -->
+    <string name="public_reminder">Dose: something waiting</string>
+</resources>

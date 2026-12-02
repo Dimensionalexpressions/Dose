@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Adaptive so every launcher on the phone can cut its own shape out of it; the monochrome layer is
+  what a themed icon shows. The background is the app's dark green and is deliberately not a
+  Material dynamic colour: the icon has to be recognisable at a glance from the notification shade
+  as well as the home screen, and it is the one thing on this phone that means "your meds".
+-->
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@color/dose_launcher_bg" />
+    <foreground android:drawable="@drawable/ic_launcher_foreground" />
+    <monochrome android:drawable="@drawable/ic_launcher_monochrome" />
+</adaptive-icon>

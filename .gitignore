@@ -1,0 +1,39 @@
+# Build output. None of it is source, and all of it is reproducible from what is here.
+# The APK that was installed somewhere is pinned by sha256 in the release notes and kept on the
+# `releases` branch, which is the honest way to archive a build: by its bytes and its hash, not by
+# whatever the tree happened to look like afterwards.
+build/
+.gradle/
+.kotlin/
+captures/
+.cxx/
+*.apk
+*.aab
+*.ap_
+
+# Machine-specific. This file is where this box records where its Android SDK lives, and every
+# other machine has to record its own. Gradle needs it present to build at all.
+local.properties
+
+# Signing. The release build is currently signed with the Android **debug** key, which lives in
+# ~/.android/debug.keystore outside this repo. A keystore committed to a repository is a secret in
+# the one place it cannot be revoked from, so nothing here should ever hold one -- if a real release
+# key is ever generated, keep it out of the repo and out of the forge.
+*.keystore
+*.jks
+*.pk8
+
+# The Gradle wrapper is deliberately absent: nothing is fetched from a URL at build time that this
+# repo does not name. `tools/dose-build.sh` says which Gradle distribution it uses.
+gradle/wrapper/
+gradlew
+gradlew.bat
+
+# Tooling noise
+__pycache__/
+*.pyc
+.idea/
+*.iml
+.DS_Store
+*.orig
+*.rej

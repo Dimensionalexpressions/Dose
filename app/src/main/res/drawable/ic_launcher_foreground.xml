@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The app's rule as a mark: a capsule whose upper half is a clock face. The medicine is timed, not
+  merely due - an hour after the first unlock of the day, and not before food.
+  Caps and split are symmetric about the canvas centre, and every point stays inside the circle a
+  launcher reveals, so no launcher mask can clip the hands. Strokes are deliberately thick: this
+  same drawing has to stay readable at 24dp in a status bar.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:name="tilt"
+        android:pivotX="54"
+        android:pivotY="54"
+        android:rotation="-18">
+        <path
+            android:fillColor="#FFF4F7F4"
+            android:pathData="M30.96,48.24 A23.04,23.04 0 0 1 77.04,48.24 L77.04,59.76 A23.04,23.04 0 0 1 30.96,59.76 Z" />
+        <group>
+            <clip-path android:pathData="M0,54.0 L108,54.0 L108,108 L0,108 Z" />
+            <path
+                android:fillColor="#FFE8A33D"
+                android:pathData="M30.96,48.24 A23.04,23.04 0 0 1 77.04,48.24 L77.04,59.76 A23.04,23.04 0 0 1 30.96,59.76 Z" />
+        </group>
+        <path
+            android:pathData="M54,48.24 L54,33.84"
+            android:strokeColor="#FF12352F"
+            android:strokeWidth="4"
+            android:strokeLineCap="round" />
+        <path
+            android:pathData="M54,48.24 L59.04,39.96"
+            android:strokeColor="#FF12352F"
+            android:strokeWidth="4.7"
+            android:strokeLineCap="round" />
+        <path
+            android:fillColor="#FF12352F"
+            android:pathData="M54,46.08 a2.16,2.16 0 1 0 0,4.32 a2.16,2.16 0 1 0 0,-4.32 Z" />
+    </group>
+</vector>

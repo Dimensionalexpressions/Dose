@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Nothing about this app may leave the phone by an Android mechanism the person did not choose.
+
+  `allowBackup="false"` already stops cloud and `adb backup`, but on Android 12 and later the
+  setup-wizard phone-to-phone copy is governed by this file, and an app whose database holds somebody's
+  medication history should not be riding along to a new handset - especially not together with the
+  keystore-wrapped key material, which is the one combination worth avoiding. Export CSV remains the
+  only way data leaves, chosen by the person, to a place they can see.
+-->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="root" />
+        <exclude domain="file" />
+        <exclude domain="database" />
+        <exclude domain="sharedpref" />
+        <exclude domain="external" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="root" />
+        <exclude domain="file" />
+        <exclude domain="database" />
+        <exclude domain="sharedpref" />
+        <exclude domain="external" />
+        <exclude domain="device_root" />
+        <exclude domain="device_file" />
+        <exclude domain="device_sharedpref" />
+    </device-transfer>
+</data-extraction-rules>

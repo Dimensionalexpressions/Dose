@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The two narrow slices of this app's own storage that another app can be pointed at, one for each
+  direction of travel: a photograph of a pill coming in, and a spreadsheet of the log going out.
+
+  Nothing else. The two databases, the wrapped keys and everything else in the app's directory have no
+  path element covering them, so a FileProvider URI cannot be built for them at all - a content URI
+  reaching for `../databases/vault.db` is refused by the provider rather than resolved.
+
+  Both are cache-path, not files-path or external-path: private cache, not on shared storage, not
+  readable by any other app except through a URI the system grants for one transaction, and a directory
+  Android is free to empty at any time.
+
+  - shots/ is where a camera draft is written for the length of one result. See PillPhotos.newDraft.
+  - exports/ is where a CSV is written for the length of one send. See Export.share, which empties it
+    again afterwards and on the next start, because a leftover copy of medical history in a cache
+    folder is exactly the thing nobody remembers being on the phone.
+-->
+<paths>
+    <cache-path name="shots" path="shots/" />
+    <cache-path name="exports" path="exports/" />
+</paths>
